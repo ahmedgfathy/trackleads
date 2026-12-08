@@ -7,7 +7,7 @@ const SESSION_DAYS = 30;
 
 export type SessionPayload = {
   sub: string; // user id
-  role: "USER" | "ADMIN";
+  role: "USER" | "MANAGER" | "ADMIN";
   status: string;
   name: string;
   email: string;

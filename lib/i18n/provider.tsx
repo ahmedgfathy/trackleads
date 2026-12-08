@@ -11,6 +11,7 @@ import {
 import {
   DEFAULT_LOCALE,
   STORAGE_KEY,
+  loadArDictionary,
   translate,
   type Locale,
 } from "./translations";
@@ -27,10 +28,15 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
 
-  // Restore the saved language after mount (avoids SSR hydration mismatch)
+  // Restore the saved language after mount (avoids SSR hydration mismatch).
+  // Arabic loads its code-split dictionary first so there is no English flash.
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "en" || stored === "ar") setLocaleState(stored);
+    if (stored === "ar") {
+      void loadArDictionary().then(() => setLocaleState("ar"));
+    } else if (stored === "en") {
+      setLocaleState("en");
+    }
   }, []);
 
   // Keep <html lang> and direction in sync
@@ -42,7 +48,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLocale = useCallback((next: Locale) => {
     window.localStorage.setItem(STORAGE_KEY, next);
-    setLocaleState(next);
+    if (next === "ar") {
+      void loadArDictionary().then(() => setLocaleState("ar"));
+    } else {
+      setLocaleState("en");
+    }
   }, []);
 
   const t = useCallback(

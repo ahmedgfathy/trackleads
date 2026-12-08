@@ -57,12 +57,36 @@ export function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [videoOk, setVideoOk] = useState(true);
   const [allowMotion, setAllowMotion] = useState(true);
+  // The 1.6 MB background video is mounted only after first paint + idle, so
+  // the login page paints instantly with the poster image instead.
+  const [videoOn, setVideoOn] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setAllowMotion(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (!allowMotion) return;
+    let cancelled = false;
+    let usedIdle = false;
+    let handle = 0;
+    const mount = () => {
+      if (!cancelled) setVideoOn(true);
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      usedIdle = true;
+      handle = window.requestIdleCallback(mount, { timeout: 2500 });
+    } else {
+      handle = window.setTimeout(mount, 1500);
+    }
+    return () => {
+      cancelled = true;
+      if (usedIdle) window.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+    };
+  }, [allowMotion]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -100,13 +124,22 @@ export function LoginScreen() {
       <div className="relative min-h-[300px] overflow-hidden bg-navy lg:min-h-screen lg:w-[57%]">
         {/* Static fallback beneath the video */}
         <div className="absolute inset-0 bg-[linear-gradient(135deg,#101D35_0%,#1D70D6_160%)]" />
-        {allowMotion && videoOk && (
+        {/* Poster paints immediately (47 KB); the 1.6 MB video mounts on idle */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/video/login-poster.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        {allowMotion && videoOk && videoOn && (
           <video
             ref={videoRef}
             autoPlay
             muted
             loop
             playsInline
+            preload="auto"
             poster="/video/login-poster.jpg"
             className="absolute inset-0 h-full w-full object-cover"
             onError={() => setVideoOk(false)}

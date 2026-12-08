@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { can } from "@/lib/auth/rbac";
 import { getSession } from "@/lib/auth/session";
-import { isLeadSource, isLeadStatus, LEAD_SOURCES, LEAD_STATUSES } from "@/lib/leads";
+import { isUsableValue } from "@/lib/dropdowns";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -47,14 +47,17 @@ export async function GET(req: Request) {
 
     const where = {
       ...visibilityWhere(session, wantAll),
-      ...(status && isLeadStatus(status) ? { status } : {}),
+      ...(status ? { status } : {}),
       ...(q
         ? {
             OR: [
+              { id: q },
               { name: { contains: q, mode: "insensitive" as const } },
               { phone: { contains: q, mode: "insensitive" as const } },
               { email: { contains: q, mode: "insensitive" as const } },
               { company: { contains: q, mode: "insensitive" as const } },
+              { notes: { contains: q, mode: "insensitive" as const } },
+              { owner: { name: { contains: q, mode: "insensitive" as const } } },
             ],
           }
         : {}),
@@ -144,7 +147,11 @@ export async function POST(req: Request) {
     }
     const data = parsed.data;
 
-    if (!isLeadStatus(data.status) || !isLeadSource(data.source)) {
+    const [statusOk, sourceOk] = await Promise.all([
+      isUsableValue("status", data.status),
+      isUsableValue("source", data.source),
+    ]);
+    if (!statusOk || !sourceOk) {
       return NextResponse.json({ error: "invalidEnum" }, { status: 400 });
     }
     if (data.email && !EMAIL_RE.test(data.email)) {
@@ -198,6 +205,3 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "server" }, { status: 500 });
   }
 }
-
-// Exported for other routes: validates the shared enums at module scope.
-export const LEAD_ENUMS = { LEAD_STATUSES, LEAD_SOURCES };

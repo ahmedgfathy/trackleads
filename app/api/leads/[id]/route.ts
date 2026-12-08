@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { can, owns } from "@/lib/auth/rbac";
 import { getSession } from "@/lib/auth/session";
-import { isLeadSource, isLeadStatus } from "@/lib/leads";
+import { isUsableValue } from "@/lib/dropdowns";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -129,10 +129,17 @@ export async function PATCH(
     }
     const data = parsed.data;
 
-    if (data.status !== undefined && !isLeadStatus(data.status)) {
-      return NextResponse.json({ error: "invalidEnum" }, { status: 400 });
-    }
-    if (data.source !== undefined && !isLeadSource(data.source)) {
+    // Status/source must be active master-data values — unless the lead keeps
+    // the value it already has (older rows may reference retired values).
+    const statusOk =
+      data.status === undefined ||
+      data.status === lead.status ||
+      (await isUsableValue("status", data.status));
+    const sourceOk =
+      data.source === undefined ||
+      data.source === lead.source ||
+      (await isUsableValue("source", data.source));
+    if (!statusOk || !sourceOk) {
       return NextResponse.json({ error: "invalidEnum" }, { status: 400 });
     }
     if (data.email !== undefined && data.email !== "" && !EMAIL_RE.test(data.email)) {

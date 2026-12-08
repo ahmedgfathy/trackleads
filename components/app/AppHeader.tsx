@@ -26,6 +26,7 @@ const ADMIN_SUB_TABS: Tab[] = [
   { href: "/admin", labelKey: "admin.title" },
   { href: "/admin/audit", labelKey: "admin.audit.title" },
   { href: "/admin/users", labelKey: "users.title" },
+  { href: "/admin/dropdowns", labelKey: "dropdowns.title" },
 ];
 
 function isActive(tab: Tab, pathname: string): boolean {

@@ -41,6 +41,10 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             { actorEmail: { contains: q, mode: "insensitive" as const } },
             { entityId: { contains: q, mode: "insensitive" as const } },
             { action: { contains: q, mode: "insensitive" as const } },
+            { entity: { contains: q, mode: "insensitive" as const } },
+            { details: { contains: q, mode: "insensitive" as const } },
+            { ip: { contains: q } },
+            { actorRole: { contains: q, mode: "insensitive" as const } },
           ],
         }
       : {}),

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useTranslation } from "@/lib/i18n/provider";
-import { ROLES } from "@/lib/auth/rbac";
+import { GRANTABLE, ROLES } from "@/lib/auth/rbac";
 
 export type UserDto = {
   id: string;
@@ -40,14 +40,18 @@ const EMPTY_FORM = {
   password: "",
   role: "USER",
   status: "ACTIVE",
+  permissions: [] as string[],
 };
 
 export function UsersPanel({
   currentUserId,
   users,
+  permissions,
 }: {
   currentUserId: string;
   users: UserDto[];
+  /** userId → individual permission grants held on top of the role. */
+  permissions: Record<string, string[]>;
 }) {
   const { t, locale } = useTranslation();
   const router = useRouter();
@@ -58,6 +62,8 @@ export function UsersPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [transferTo, setTransferTo] = useState("");
 
   const fmtDate = (iso: string) =>
     new Date(iso).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB");
@@ -83,6 +89,7 @@ export function UsersPanel({
       password: "",
       role: user.role,
       status: user.status,
+      permissions: permissions[user.id] ?? [],
     });
     setActive(user);
     setError(null);
@@ -92,6 +99,7 @@ export function UsersPanel({
   function openDelete(user: UserDto) {
     setActive(user);
     setError(null);
+    setTransferTo("");
     setModal("delete");
   }
 
@@ -131,6 +139,7 @@ export function UsersPanel({
         status: form.status,
         ...(form.password ? { password: form.password } : {}),
         ...(isCreate ? { password: form.password } : {}),
+        ...(!isCreate ? { permissions: form.permissions } : {}),
       };
       const res = await fetch(isCreate ? "/api/admin/users" : `/api/admin/users/${form.id}`, {
         method: isCreate ? "POST" : "PATCH",
@@ -157,7 +166,11 @@ export function UsersPanel({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/users/${active.id}`, { method: "DELETE" });
+      const res = await fetch(`/api/admin/users/${active.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(transferTo ? { transferTo } : {}),
+      });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         setError(ERROR_KEYS[data.error] ?? "users.errGeneric");
@@ -199,7 +212,15 @@ export function UsersPanel({
           </button>
         </div>
 
-        <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        {/* Search — matches any value (name, email, phone…) */}
+        <input
+          value={search}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
+          placeholder={t("users.searchPlaceholder")}
+          className="mt-4 w-full max-w-sm rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-navy outline-none transition placeholder:text-slate-400 focus:border-electric focus:ring-2 focus:ring-electric/20"
+        />
+
+        <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full min-w-[800px] text-sm">
             <thead>
               <tr className="border-b border-slate-100 bg-light-bg text-xs font-semibold uppercase tracking-wide text-slate-400">
@@ -214,14 +235,26 @@ export function UsersPanel({
               </tr>
             </thead>
             <tbody>
-              {users.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center text-slate-400">
-                    {t("users.empty")}
-                  </td>
-                </tr>
-              )}
-              {users.map((user) => {
+              {(() => {
+                const needle = search.trim().toLowerCase();
+                const filtered = needle
+                  ? users.filter((u) =>
+                      [u.name, u.email, u.phone ?? "", u.role, u.status]
+                        .join(" ")
+                        .toLowerCase()
+                        .includes(needle),
+                    )
+                  : users;
+                if (filtered.length === 0) {
+                  return (
+                    <tr>
+                      <td colSpan={8} className="px-4 py-12 text-center text-slate-400">
+                        {needle ? t("leads.emptyFiltered") : t("users.empty")}
+                      </td>
+                    </tr>
+                  );
+                }
+                return filtered.map((user) => {
                 const isSelf = user.id === currentUserId;
                 return (
                   <tr key={user.id} className="border-b border-slate-50 last:border-0 hover:bg-light-bg/60">
@@ -270,7 +303,8 @@ export function UsersPanel({
                     </td>
                   </tr>
                 );
-              })}
+                });
+              })()}
             </tbody>
           </table>
         </div>
@@ -346,6 +380,35 @@ export function UsersPanel({
                   ))}
                 </select>
               </div>
+
+              {modal === "edit" && (
+                <div className="sm:col-span-2 rounded-xl border border-slate-100 bg-light-bg p-3">
+                  <p className="text-xs font-semibold text-slate-500">{t("permissions.title")}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">{t("permissions.hint")}</p>
+                  <div className="mt-2.5 grid gap-2">
+                    {GRANTABLE.map((permission) => (
+                      <label
+                        key={permission}
+                        className="flex items-center gap-2 text-xs font-medium text-navy"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={form.permissions.includes(permission)}
+                          onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                            setForm((f) => ({
+                              ...f,
+                              permissions: e.target.checked
+                                ? [...f.permissions, permission]
+                                : f.permissions.filter((p) => p !== permission),
+                            }))
+                          }
+                        />
+                        {t(`permissions.${permission}`)}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {error && (
@@ -386,6 +449,28 @@ export function UsersPanel({
             <p className="mt-2 text-sm text-slate-500">
               {t("users.deleteConfirm").replace("{email}", active.email)}
             </p>
+
+            {active.leadCount > 0 && (
+              <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-3">
+                <p className="text-xs font-semibold text-amber-700">
+                  {t("users.transferLeads").replace("{count}", String(active.leadCount))}
+                </p>
+                <select
+                  value={transferTo}
+                  onChange={(e: ChangeEvent<HTMLSelectElement>) => setTransferTo(e.target.value)}
+                  className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-navy outline-none transition focus:border-electric"
+                >
+                  <option value="">{t("users.transferKeep")}</option>
+                  {users
+                    .filter((u) => u.id !== active.id && u.status === "ACTIVE")
+                    .map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.name} ({u.leadCount} {t("leads.transfer.leadsCount")})
+                      </option>
+                    ))}
+                </select>
+              </div>
+            )}
 
             {error && (
               <p className="mt-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-600">

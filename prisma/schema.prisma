@@ -26,6 +26,45 @@ model User {
   resets        PasswordReset[]
   leadsOwned    Lead[]         @relation("LeadOwner")
   leadsCreated  Lead[]         @relation("LeadCreator")
+  permissions   UserPermission[]
+}
+
+// Individual permission grants on top of the role matrix (admin hands these
+// out in User Management, e.g. "may manage dropdown lists").
+model UserPermission {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission String // e.g. dropdowns.manage | leads.transfer.any
+  grantedBy  String? // user id of the admin who granted it
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, permission])
+  @@index([userId])
+}
+
+// Master data for the lead STATUS dropdown (isolated from the leads table;
+// Lead.status holds the key of the active value used by each row).
+model LeadStatus {
+  key       String   @id // NEW | CONTACTED | ...
+  labelEn   String
+  labelAr   String
+  color     String   @default("slate") // tailwind token used by the chip
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true) // inactive values stay on old leads but can't be picked
+  system    Boolean  @default(false) // built-in values can't be deleted
+  createdAt DateTime @default(now())
+}
+
+// Master data for the lead SOURCE dropdown.
+model LeadSource {
+  key       String   @id // manual | website | ...
+  labelEn   String
+  labelAr   String
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  system    Boolean  @default(false)
+  createdAt DateTime @default(now())
 }
 
 // Core CRM entity — the product itself. Ownership (ownerId) drives row-level

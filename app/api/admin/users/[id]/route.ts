@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
-import { can, ROLES } from "@/lib/auth/rbac";
+import { can, GRANTABLE, ROLES } from "@/lib/auth/rbac";
+import { getGrants, setGrants } from "@/lib/auth/permissions";
 import { hashPassword } from "@/lib/auth/password";
 import { getSession } from "@/lib/auth/session";
 
@@ -15,6 +16,7 @@ const updateSchema = z.object({
   role: z.string().optional(),
   status: z.string().optional(),
   password: z.string().min(8).max(200).optional(),
+  permissions: z.array(z.string().max(40)).max(10).optional(),
 });
 
 async function adminGuard() {
@@ -117,11 +119,38 @@ export async function PATCH(
       passwordReset = true;
     }
 
-    if (Object.keys(next).length === 0) {
+    // Individual permission grants on top of the role (GRANTABLE only)
+    let grantsChanged: { from: string[]; to: string[] } | null = null;
+    if (data.permissions !== undefined) {
+      const current = (await getGrants(id)).sort();
+      const wanted = [
+        ...new Set(data.permissions.filter((p) => (GRANTABLE as string[]).includes(p))),
+      ].sort();
+      if (JSON.stringify(current) !== JSON.stringify(wanted)) {
+        grantsChanged = { from: current, to: wanted };
+      }
+    }
+
+    if (Object.keys(next).length === 0 && !grantsChanged) {
       return NextResponse.json({ ok: true, unchanged: true });
     }
 
-    await prisma.user.update({ where: { id }, data: next });
+    if (Object.keys(next).length > 0) {
+      await prisma.user.update({ where: { id }, data: next });
+    }
+
+    if (grantsChanged) {
+      await setGrants(id, grantsChanged.to, session.sub);
+      await audit({
+        action: "USER_PERMISSIONS_CHANGED",
+        category: "SECURITY",
+        actor: { id: session.sub, email: session.email, role: session.role },
+        entity: "User",
+        entityId: id,
+        details: { targetEmail: target.email, ...grantsChanged },
+        request: req,
+      });
+    }
 
     await audit({
       action: "USER_UPDATED",
@@ -194,6 +223,30 @@ export async function DELETE(
       return NextResponse.json({ error: "lastAdmin" }, { status: 400 });
     }
 
+    // Optional: move this member's leads to someone else first (merge scenario —
+    // "the member left, give their 100 leads to X before removing the account").
+    const body = await req.json().catch(() => null);
+    const transferTo =
+      body && typeof body.transferTo === "string" && body.transferTo.trim()
+        ? body.transferTo.trim()
+        : null;
+    let transferredLeads = 0;
+    if (transferTo) {
+      if (transferTo === id) {
+        return NextResponse.json({ error: "sameUser" }, { status: 400 });
+      }
+      const dest = await prisma.user.findUnique({
+        where: { id: transferTo },
+        select: { id: true, email: true },
+      });
+      if (!dest) return NextResponse.json({ error: "transferTargetNotFound" }, { status: 404 });
+      const moved = await prisma.lead.updateMany({
+        where: { ownerId: id },
+        data: { ownerId: transferTo },
+      });
+      transferredLeads = moved.count;
+    }
+
     // Required relations must go first (payments/leads reference the user
     // optionally and are detached automatically by the schema).
     await prisma.$transaction([
@@ -210,6 +263,7 @@ export async function DELETE(
       entityId: id,
       details: {
         snapshot: { name: target.name, email: target.email, role: target.role, status: target.status },
+        ...(transferTo ? { leadsTransferredTo: transferTo, transferredLeads } : {}),
       },
       request: req,
     });

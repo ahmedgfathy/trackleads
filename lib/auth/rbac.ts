@@ -19,6 +19,10 @@ export type Permission =
   | "leads.delete.own"
   | "leads.update.any"
   | "leads.delete.any"
+  | "leads.transfer.any" // bulk-move leads between users
+  // dropdown master data (status / source lists)
+  | "dropdowns.view"
+  | "dropdowns.manage" // add / edit / merge / delete values
   // users (admin console)
   | "users.view"
   | "users.create"
@@ -37,6 +41,9 @@ const GRANTS: Record<Permission, Role[]> = {
   "leads.delete.own": ["USER", "MANAGER", "ADMIN"],
   "leads.update.any": ["MANAGER", "ADMIN"],
   "leads.delete.any": ["MANAGER", "ADMIN"],
+  "leads.transfer.any": ["MANAGER", "ADMIN"],
+  "dropdowns.view": ["USER", "MANAGER", "ADMIN"],
+  "dropdowns.manage": ["ADMIN"],
   "users.view": ["ADMIN"],
   "users.create": ["ADMIN"],
   "users.update": ["ADMIN"],
@@ -45,6 +52,12 @@ const GRANTS: Record<Permission, Role[]> = {
   "settings.update": ["ADMIN"],
   "audit.view": ["ADMIN"],
 };
+
+/**
+ * Permissions an ADMIN can additionally hand to an individual user on top of
+ * their role (stored in UserPermission). Everything else is role-only.
+ */
+export const GRANTABLE: Permission[] = ["dropdowns.manage", "leads.transfer.any"];
 
 /** Does this role hold this permission? Unknown roles hold nothing. */
 export function can(role: string | null | undefined, permission: Permission): boolean {

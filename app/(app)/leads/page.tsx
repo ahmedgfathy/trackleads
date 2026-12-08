@@ -3,7 +3,8 @@ import { requirePermission } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { can } from "@/lib/auth/rbac";
-import { isLeadStatus } from "@/lib/leads";
+import { hasPermission } from "@/lib/auth/permissions";
+import { loadList } from "@/lib/dropdowns";
 import { LeadsWorkspace, type LeadDto } from "@/components/leads/LeadsWorkspace";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const session = await requirePermission("leads.view.own");
   const sp = await searchParams;
 
-  const status = sp.status && isLeadStatus(sp.status) ? sp.status : "ALL";
+  const status = (sp.status ?? "").trim().slice(0, 40) || "ALL";
   const q = (sp.q ?? "").trim().slice(0, 100);
   const viewAll = can(session.role, "leads.view.all");
   const wantAll = viewAll && sp.scope !== "mine";
@@ -28,16 +29,20 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     ...(q
       ? {
           OR: [
+            { id: q },
             { name: { contains: q, mode: "insensitive" as const } },
             { phone: { contains: q, mode: "insensitive" as const } },
             { email: { contains: q, mode: "insensitive" as const } },
             { company: { contains: q, mode: "insensitive" as const } },
+            { notes: { contains: q, mode: "insensitive" as const } },
+            { owner: { name: { contains: q, mode: "insensitive" as const } } },
           ],
         }
       : {}),
   };
 
-  const [leads, rawCounts, assignable] = await Promise.all([
+  const canCreate = can(session.role, "leads.create");
+  const [leads, rawCounts, statuses, sources, canManageLists, canTransfer] = await Promise.all([
     prisma.lead.findMany({
       where,
       orderBy: { updatedAt: "desc" },
@@ -52,13 +57,10 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       _count: { _all: true },
       where: wantAll ? {} : ownWhere,
     }),
-    viewAll
-      ? prisma.user.findMany({
-          where: { status: "ACTIVE" },
-          orderBy: { name: "asc" },
-          select: { id: true, name: true, role: true },
-        })
-      : Promise.resolve([]),
+    loadList("status"),
+    loadList("source"),
+    hasPermission(session, "dropdowns.manage"),
+    hasPermission(session, "leads.transfer.any"),
     audit({
       action: "LEADS_VIEWED",
       category: "ACCESS",
@@ -104,7 +106,11 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       session={{ id: session.sub, name: session.name, role: session.role }}
       leads={dtos}
       counts={{ ...counts, ALL: total }}
-      assignable={assignable}
+      statuses={statuses}
+      sources={sources}
+      canCreate={canCreate}
+      canManageLists={canManageLists}
+      canTransfer={canTransfer}
       viewAll={viewAll}
       filters={{ status, q, scope: wantAll ? "all" : "mine" }}
     />

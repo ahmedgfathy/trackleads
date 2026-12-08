@@ -53,8 +53,41 @@ async function main() {
     });
   }
 
+  // Lead dropdown master data (system values are idempotently re-seeded)
+  const statuses = [
+    { key: "NEW", labelEn: "New", labelAr: "جديد", color: "blue", sortOrder: 10 },
+    { key: "CONTACTED", labelEn: "Contacted", labelAr: "تم التواصل", color: "sky", sortOrder: 20 },
+    { key: "QUALIFIED", labelEn: "Qualified", labelAr: "مؤهل", color: "violet", sortOrder: 30 },
+    { key: "PROPOSAL", labelEn: "Proposal", labelAr: "عرض سعر", color: "amber", sortOrder: 40 },
+    { key: "WON", labelEn: "Won", labelAr: "مكسوب", color: "emerald", sortOrder: 50 },
+    { key: "LOST", labelEn: "Lost", labelAr: "مفقود", color: "red", sortOrder: 60 },
+  ];
+  for (const s of statuses) {
+    await prisma.leadStatus.upsert({
+      where: { key: s.key },
+      update: {},
+      create: { ...s, system: true },
+    });
+  }
+
+  const sources = [
+    { key: "manual", labelEn: "Manual", labelAr: "يدوي", sortOrder: 10 },
+    { key: "website", labelEn: "Website", labelAr: "الموقع", sortOrder: 20 },
+    { key: "referral", labelEn: "Referral", labelAr: "ترشيح", sortOrder: 30 },
+    { key: "social", labelEn: "Social", labelAr: "سوشيال ميديا", sortOrder: 40 },
+    { key: "ads", labelEn: "Ads", labelAr: "إعلانات", sortOrder: 50 },
+  ];
+  for (const s of sources) {
+    await prisma.leadSource.upsert({
+      where: { key: s.key },
+      update: {},
+      create: { ...s, system: true },
+    });
+  }
+
   console.log(`✓ Admin seeded: ${email} (password from ADMIN_PASSWORD env)`);
   console.log(`✓ Default subscription settings seeded`);
+  console.log(`✓ Lead dropdown master data seeded (${statuses.length} statuses, ${sources.length} sources)`);
   console.log(`  Admin user id: ${admin.id}`);
 }
 

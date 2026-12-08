@@ -42,6 +42,7 @@ export function AdminConsole({
   const router = useRouter();
 
   const [filter, setFilter] = useState<Filter>("ALL");
+  const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<PaymentDto | null>(null);
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,10 +54,19 @@ export function AdminConsole({
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsMessage, setSettingsMessage] = useState<string | null>(null);
 
-  const visible = useMemo(
-    () => (filter === "ALL" ? payments : payments.filter((p) => p.status === filter)),
-    [payments, filter],
-  );
+  const visible = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    return payments
+      .filter((p) => filter === "ALL" || p.status === filter)
+      .filter((p) =>
+        needle
+          ? [p.fullName, p.email, p.phone, p.transactionRef, p.amount, p.adminNotes ?? ""]
+              .join(" ")
+              .toLowerCase()
+              .includes(needle)
+          : true,
+      );
+  }, [payments, filter, search]);
 
   const fmtDate = (iso: string) =>
     new Date(iso).toLocaleString(locale === "ar" ? "ar-EG" : "en-GB");
@@ -146,8 +156,8 @@ export function AdminConsole({
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           {/* Payments list */}
           <section className="lg:col-span-2">
-            {/* Filters */}
-            <div className="flex flex-wrap gap-2">
+            {/* Filters + search (any value: name, email, phone, ref, amount) */}
+            <div className="flex flex-wrap items-center gap-2">
               {FILTERS.map((f) => (
                 <button
                   key={f}
@@ -161,6 +171,12 @@ export function AdminConsole({
                   {f === "ALL" ? t("admin.all") : t(`paymentStatus.${f}`)}
                 </button>
               ))}
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t("admin.searchPlaceholder")}
+                className="w-full max-w-xs rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs text-navy outline-none transition placeholder:text-slate-400 focus:border-electric focus:ring-2 focus:ring-electric/20"
+              />
             </div>
 
             <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -177,7 +193,7 @@ export function AdminConsole({
                   {visible.length === 0 && (
                     <tr>
                       <td colSpan={4} className="px-4 py-10 text-center text-slate-400">
-                        {t("admin.empty")}
+                        {search.trim() || filter !== "ALL" ? t("leads.emptyFiltered") : t("admin.empty")}
                       </td>
                     </tr>
                   )}

@@ -151,6 +151,7 @@
     "statsPayments": "Payments",
     "statsPending": "Pending",
     "statsActive": "Active users",
+    "searchPlaceholder": "Search name, email, phone, reference or amount...",
     "audit": {
       "title": "Audit Trail",
       "subtitle": "Complete record of every action in the system — logins, logouts, errors, notifications and all data changes",
@@ -202,7 +203,9 @@
     "deleteTitle": "Delete lead",
     "deleteConfirm": "Delete \"{name}\"? This cannot be undone.",
     "search": "Search",
-    "searchPlaceholder": "Search name, phone, email, company...",
+    "searchPlaceholder": "Search any value: name, phone, email, notes, owner...",
+    "backToList": "Back to leads list",
+    "formSubtitle": "Fill in the lead details — changes are audited.",
     "allStatuses": "All",
     "scopeAll": "All leads",
     "scopeMine": "My leads",
@@ -227,6 +230,23 @@
     "errGeneric": "Something went wrong. Please try again.",
     "errRequired": "Name and phone are required.",
     "errEmail": "Enter a valid email address.",
+    "errDropdown": "The selected status or source is no longer available.",
+    "errOwner": "You cannot assign this lead to that owner.",
+    "transfer": {
+      "title": "Transfer Leads",
+      "subtitle": "Move every lead owned by one member to another — e.g. when a member with 100 leads leaves the job.",
+      "action": "Transfer",
+      "from": "Move leads from",
+      "to": "Move leads to",
+      "selectMember": "Select a member...",
+      "leadsCount": "leads",
+      "confirm": "Move {count} leads",
+      "done": "{count} leads transferred successfully.",
+      "empty": "No members currently own leads.",
+      "errSelect": "Choose two different members.",
+      "errNoLeads": "The selected member owns no leads.",
+      "errUserNotFound": "Member not found."
+    },
     "statuses": {
       "NEW": "New",
       "CONTACTED": "Contacted",
@@ -269,6 +289,9 @@
     "payments": "Payments",
     "joined": "Joined",
     "you": "You",
+    "searchPlaceholder": "Search users by name, email or phone...",
+    "transferLeads": "This member owns {count} leads.",
+    "transferKeep": "Keep leads with the account (they become unassigned history)",
     "empty": "No users.",
     "created": "User created.",
     "updated": "User updated.",
@@ -289,5 +312,54 @@
     "UNDER_REVIEW": "Under Review",
     "APPROVED": "Approved",
     "REJECTED": "Rejected"
+  },
+  "dropdowns": {
+    "title": "Dropdown Lists",
+    "subtitle": "Master data for the lead status and source lists — add, edit, merge or retire values. Every change is audited.",
+    "action": "Lists",
+    "statusList": "Lead Statuses",
+    "sourceList": "Lead Sources",
+    "addValue": "Add value",
+    "add": "Add",
+    "labelEn": "Label (EN)",
+    "labelAr": "Label (AR)",
+    "color": "Color",
+    "key": "Key",
+    "order": "Order",
+    "leads": "Leads",
+    "colActions": "Actions",
+    "edit": "Edit",
+    "save": "Save",
+    "delete": "Delete",
+    "merge": "Merge",
+    "mergeInto": "Merge into...",
+    "mergeConfirm": "Merge",
+    "mergeHint": "merge it into another value instead",
+    "active": "Active",
+    "system": "Built-in",
+    "retired": "Retired",
+    "empty": "No values yet.",
+    "created": "Value added.",
+    "updated": "Value updated.",
+    "deleted": "Value deleted.",
+    "merged": "Values merged and all leads reassigned.",
+    "errRequired": "Both labels are required.",
+    "errKeyTaken": "That key already exists.",
+    "errInUse": "This value is used by leads and cannot be deleted.",
+    "errSystem": "Built-in values cannot be deleted.",
+    "errMergeTarget": "Choose a different, active target value.",
+    "errGeneric": "Something went wrong. Please try again."
+  },
+  "permissions": {
+    "title": "Extra permissions",
+    "hint": "Granted on top of the role — admin hands these out per user.",
+    "dropdowns": {
+      "manage": "Manage dropdown lists (add / edit / merge / delete)"
+    },
+    "leads": {
+      "transfer": {
+        "any": "Bulk-transfer leads between members"
+      }
+    }
   }
 }

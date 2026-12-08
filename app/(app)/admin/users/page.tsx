@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default async function AdminUsersPage() {
   const session = await requirePermission("users.view");
 
-  const [users] = await Promise.all([
+  const [users, grants] = await Promise.all([
     prisma.user.findMany({
       orderBy: { createdAt: "desc" },
       select: {
@@ -25,6 +25,7 @@ export default async function AdminUsersPage() {
         _count: { select: { payments: true, leadsOwned: true } },
       },
     }),
+    prisma.userPermission.findMany({ select: { userId: true, permission: true } }),
     audit({
       action: "USERS_CONSOLE_VIEWED",
       category: "ACCESS",
@@ -32,6 +33,11 @@ export default async function AdminUsersPage() {
       entity: "UsersConsole",
     }),
   ]);
+
+  const permissions: Record<string, string[]> = {};
+  for (const g of grants) {
+    (permissions[g.userId] ??= []).push(g.permission);
+  }
 
   const dtos: UserDto[] = users.map((u) => ({
     id: u.id,
@@ -45,5 +51,5 @@ export default async function AdminUsersPage() {
     leadCount: u._count.leadsOwned,
   }));
 
-  return <UsersPanel currentUserId={session.sub} users={dtos} />;
+  return <UsersPanel currentUserId={session.sub} users={dtos} permissions={permissions} />;
 }
