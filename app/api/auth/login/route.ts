@@ -11,6 +11,17 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
+  // Fail fast with a self-describing error if deployment config is missing.
+  // (Wrong password → 401, but correct password needs AUTH_SECRET to sign
+  // the session — without it the route would 500 with no clue.)
+  if (!process.env.AUTH_SECRET) {
+    console.error("[login] AUTH_SECRET is not set in this deployment");
+    return NextResponse.json(
+      { error: "config", missing: "AUTH_SECRET" },
+      { status: 500 },
+    );
+  }
+
   try {
     const parsed = schema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
