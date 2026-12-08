@@ -16,7 +16,7 @@ model User {
   name          String
   phone         String?
   passwordHash  String
-  role          String         @default("USER") // USER | ADMIN
+  role          String         @default("USER") // USER | MANAGER | ADMIN
   status        String         @default("PENDING") // PENDING | ACTIVE | REJECTED | SUSPENDED
   createdAt     DateTime       @default(now())
   activatedAt   DateTime?
@@ -24,6 +24,31 @@ model User {
   notifications Notification[]
   reviews       Payment[]      @relation("Reviewer")
   resets        PasswordReset[]
+  leadsOwned    Lead[]         @relation("LeadOwner")
+  leadsCreated  Lead[]         @relation("LeadCreator")
+}
+
+// Core CRM entity — the product itself. Ownership (ownerId) drives row-level
+// RBAC: agents touch their own leads, managers/admins touch everything.
+model Lead {
+  id          String    @id @default(cuid())
+  name        String
+  email       String?
+  phone       String    @default("")
+  company     String?
+  source      String    @default("manual") // manual | website | referral | social | ads
+  status      String    @default("NEW") // NEW | CONTACTED | QUALIFIED | PROPOSAL | WON | LOST
+  value       Float? // potential deal value
+  notes       String?
+  ownerId     String?
+  owner       User?     @relation("LeadOwner", fields: [ownerId], references: [id])
+  createdById String?
+  createdBy   User?     @relation("LeadCreator", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([ownerId])
 }
 
 model Payment {
@@ -67,13 +92,32 @@ model PasswordReset {
   createdAt DateTime  @default(now())
 }
 
+// Full audit trail: every login, logout, error, notification, and data
+// mutation in the system is recorded here. See lib/audit.ts for the helper
+// and the canonical action names.
 model AuditLog {
-  id        String   @id @default(cuid())
-  action    String // PAYMENT_APPROVED | PAYMENT_REJECTED | SETTINGS_UPDATED
-  adminId   String
-  paymentId String?
-  details   String?
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  action     String // AUTH_LOGIN_SUCCESS | PAYMENT_SUBMITTED | ... (lib/audit.ts)
+  category   String   @default("GENERAL") // AUTH | PAYMENT | SETTINGS | NOTIFICATION | DATA | SECURITY | ERROR | ACCESS | GENERAL
+  result     String   @default("SUCCESS") // SUCCESS | FAILURE
+  actorId    String? // null for anonymous actions (failed logins, subscribe)
+  actorEmail String?
+  actorRole  String? // USER | ADMIN
+  entity     String? // User | Payment | Notification | Setting | Receipt | Session | PasswordReset
+  entityId   String?
+  ip         String?
+  userAgent  String?
+  details    String? // JSON context — secrets are redacted by lib/audit.ts
+  // Legacy columns (kept so pre-audit-refactor rows stay valid)
+  adminId    String?
+  paymentId  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action, createdAt])
+  @@index([actorId, createdAt])
+  @@index([category, createdAt])
+  @@index([entity, entityId])
 }
 
 // Admin-configurable key/value settings (InstaPay destination, price, ...)

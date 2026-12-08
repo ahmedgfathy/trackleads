@@ -153,6 +153,24 @@ export function AdminConsole({
           <div className="flex items-center gap-2">
             <LanguageSwitcher tone="light" />
             <Link
+              href="/admin/audit"
+              className="rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-blue"
+            >
+              {t("admin.audit.title")}
+            </Link>
+            <Link
+              href="/admin/users"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
+            >
+              {t("users.title")}
+            </Link>
+            <Link
+              href="/leads"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
+            >
+              {t("leads.title")}
+            </Link>
+            <Link
               href="/dashboard"
               className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
             >

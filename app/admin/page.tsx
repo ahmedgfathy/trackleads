@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
+import { audit } from "@/lib/audit";
 import { getSettings } from "@/lib/settings";
 import { AdminConsole } from "@/components/admin/AdminConsole";
 
@@ -18,6 +19,12 @@ export default async function AdminPage() {
     }),
     getSettings(),
     prisma.user.count({ where: { role: "USER" } }).catch(() => 0),
+    audit({
+      action: "ADMIN_CONSOLE_VIEWED",
+      category: "ACCESS",
+      actor: { id: session.sub, email: session.email, role: session.role },
+      entity: "AdminConsole",
+    }),
   ]);
 
   return (

@@ -63,6 +63,12 @@ export function DashboardClient({
           </div>
           <div className="flex items-center gap-3">
             <LanguageSwitcher tone="light" />
+            <Link
+              href="/leads"
+              className="rounded-lg bg-electric px-4 py-2 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(69,165,255,0.3)] transition hover:bg-brand-blue"
+            >
+              {t("leads.title")}
+            </Link>
             {isAdmin && (
               <Link
                 href="/admin"
@@ -144,14 +150,18 @@ export function DashboardClient({
             </ul>
           </section>
 
-          {/* Placeholder for the leads module */}
+          {/* Quick links */}
           <section className="rounded-2xl border border-dashed border-slate-300 bg-white/60 p-6">
-            <h2 className="text-sm font-bold text-navy">{t("common.appName")}</h2>
-            <div className="mt-4 flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-xl bg-light-bg text-center">
+            <h2 className="text-sm font-bold text-navy">{t("leads.title")}</h2>
+            <div className="mt-4 flex min-h-[180px] flex-col items-center justify-center gap-4 rounded-xl bg-light-bg px-6 text-center">
               <Logo variant="icon" className="h-12 w-12 opacity-40" />
-              <p className="max-w-xs px-4 text-sm text-slate-500">
-                {t("dashboard.comingSoon")}
-              </p>
+              <p className="max-w-xs px-4 text-sm text-slate-500">{t("leads.subtitle")}</p>
+              <Link
+                href="/leads"
+                className="rounded-lg bg-electric px-6 py-2.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(69,165,255,0.35)] transition hover:bg-brand-blue"
+              >
+                {t("leads.open")}
+              </Link>
             </div>
           </section>
         </div>
