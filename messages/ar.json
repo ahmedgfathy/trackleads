@@ -111,7 +111,8 @@
     "errMismatch": "كلمتا المرور غير متطابقتين."
   },
   "nav": {
-    "dashboard": "لوحة التحكم"
+    "dashboard": "لوحة التحكم",
+    "administrator": "الإدارة"
   },
   "dashboard": {
     "welcome": "أهلاً، {name}",

@@ -6,16 +6,33 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
 import { useTranslation } from "@/lib/i18n/provider";
 
-type Tab = { href: string; labelKey: string; adminOnly?: boolean };
+type Tab = {
+  href: string;
+  labelKey: string;
+  adminOnly?: boolean;
+  /** "exact" = active only on the route itself; "section" = active anywhere below it. */
+  match?: "exact" | "section";
+};
 
 /** The one and only app navbar — same tabs on every page, for every role. */
 const TABS: Tab[] = [
   { href: "/dashboard", labelKey: "nav.dashboard" },
   { href: "/leads", labelKey: "leads.title" },
-  { href: "/admin", labelKey: "admin.title", adminOnly: true },
-  { href: "/admin/audit", labelKey: "admin.audit.title", adminOnly: true },
-  { href: "/admin/users", labelKey: "users.title", adminOnly: true },
+  { href: "/admin", labelKey: "nav.administrator", adminOnly: true, match: "section" },
 ];
+
+/** Second row shown only inside the Administrator section (/admin*). */
+const ADMIN_SUB_TABS: Tab[] = [
+  { href: "/admin", labelKey: "admin.title" },
+  { href: "/admin/audit", labelKey: "admin.audit.title" },
+  { href: "/admin/users", labelKey: "users.title" },
+];
+
+function isActive(tab: Tab, pathname: string): boolean {
+  return tab.match === "section"
+    ? pathname === tab.href || pathname.startsWith(`${tab.href}/`)
+    : pathname === tab.href;
+}
 
 export function AppHeader({
   name,
@@ -37,6 +54,8 @@ export function AppHeader({
   }
 
   const tabs = TABS.filter((tab) => !tab.adminOnly || isAdmin);
+  const inAdminSection =
+    isAdmin && (pathname === "/admin" || pathname.startsWith("/admin/"));
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur">
@@ -50,7 +69,7 @@ export function AppHeader({
 
           <nav className="flex flex-wrap items-center gap-1">
             {tabs.map((tab) => {
-              const active = pathname === tab.href;
+              const active = isActive(tab, pathname);
               return (
                 <Link
                   key={tab.href}
@@ -84,6 +103,32 @@ export function AppHeader({
           </button>
         </div>
       </div>
+
+      {/* Administrator sub-tabs — part of the same sticky header, so this row
+          is stable across Payment Verification / Audit Trail / User Management. */}
+      {inAdminSection && (
+        <nav className="border-t border-slate-100 bg-white/60">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-1 px-6 py-2">
+            {ADMIN_SUB_TABS.map((tab) => {
+              const active = isActive(tab, pathname);
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-navy text-white"
+                      : "text-slate-500 hover:bg-slate-100 hover:text-navy"
+                  }`}
+                >
+                  {t(tab.labelKey)}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

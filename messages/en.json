@@ -111,7 +111,8 @@
     "errMismatch": "Passwords do not match."
   },
   "nav": {
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "administrator": "Administrator"
   },
   "dashboard": {
     "welcome": "Welcome, {name}",
