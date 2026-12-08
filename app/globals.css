@@ -8,8 +8,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Roboto", "Cairo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,5 +22,15 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* English (default): Roboto renders Latin, Cairo covers Arabic glyphs as fallback */
+html[lang="en"] body {
+  font-family: "Roboto", "Cairo", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Arabic: Cairo first for all text, Roboto as Latin fallback */
+html[lang="ar"] body {
+  font-family: "Cairo", "Roboto", ui-sans-serif, system-ui, sans-serif;
 }
