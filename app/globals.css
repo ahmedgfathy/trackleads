@@ -10,6 +10,12 @@
   --color-foreground: var(--foreground);
   --font-sans: "Roboto", "Cairo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Track Leads brand */
+  --color-navy: #101d35;
+  --color-electric: #45a5ff;
+  --color-brand-blue: #1d70d6;
+  --color-light-bg: #f5f8fc;
 }
 
 @media (prefers-color-scheme: dark) {

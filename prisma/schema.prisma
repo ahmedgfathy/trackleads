@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// NOTE: status/role fields are plain strings (not enums) so the schema stays
+// portable across SQLite (local experiments) and PostgreSQL (dev/Vercel).
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String
+  phone         String?
+  passwordHash  String
+  role          String         @default("USER") // USER | ADMIN
+  status        String         @default("PENDING") // PENDING | ACTIVE | REJECTED | SUSPENDED
+  createdAt     DateTime       @default(now())
+  activatedAt   DateTime?
+  payments      Payment[]
+  notifications Notification[]
+  reviews       Payment[]      @relation("Reviewer")
+  resets        PasswordReset[]
+}
+
+model Payment {
+  id             String    @id @default(cuid())
+  fullName       String
+  email          String
+  phone          String
+  transactionRef String    @unique
+  receiptPath    String
+  amount         String? // subscription amount displayed at submission time
+  status         String    @default("PENDING") // PENDING | UNDER_REVIEW | APPROVED | REJECTED
+  adminNotes     String?
+  reviewerId     String?
+  reviewer       User?     @relation("Reviewer", fields: [reviewerId], references: [id])
+  userId         String?
+  user           User?     @relation(fields: [userId], references: [id])
+  createdAt      DateTime  @default(now())
+  reviewedAt     DateTime?
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String // PAYMENT_APPROVED | PAYMENT_REJECTED | INFO
+  titleEn   String
+  titleAr   String
+  bodyEn    String
+  bodyAr    String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String // PAYMENT_APPROVED | PAYMENT_REJECTED | SETTINGS_UPDATED
+  adminId   String
+  paymentId String?
+  details   String?
+  createdAt DateTime @default(now())
+}
+
+// Admin-configurable key/value settings (InstaPay destination, price, ...)
+model Setting {
+  key   String @id
+  value String
+}

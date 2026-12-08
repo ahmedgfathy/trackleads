@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { LanguageProvider } from "@/lib/i18n/provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TrackLeads",
-  description: "Track and manage your leads — CRM",
+  title: "Track Leads",
+  description: "Track Every Lead. Close More Deals. — Lead Management & Sales Tracking Platform",
 };
+
+const bootScript = `(function(){try{var l=localStorage.getItem('tl-lang');if(l==='ar'||l==='en'){document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';}}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -21,7 +24,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Cairo:wght@400;600;700&display=swap"
         />
-        {children}
+        {/* Apply saved language/direction before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );
