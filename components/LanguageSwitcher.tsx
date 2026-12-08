@@ -1,9 +1,6 @@
 "use client";
 
 import { useTranslation } from "@/lib/i18n/provider";
-import { LOCALES, type Locale } from "@/lib/i18n/translations";
-
-const LABELS: Record<Locale, string> = { en: "EN", ar: "ع" };
 
 export function LanguageSwitcher({
   tone = "dark",
@@ -12,37 +9,38 @@ export function LanguageSwitcher({
   tone?: "dark" | "light";
   className?: string;
 }) {
-  const { locale, setLocale } = useTranslation();
+  const { locale, setLocale, t } = useTranslation();
 
   const shell =
     tone === "dark"
-      ? "border-white/20 bg-white/5"
-      : "border-slate-200 bg-white shadow-sm";
+      ? "border-white/20 bg-white/5 text-white/80 hover:border-white/40 hover:text-white"
+      : "border-slate-200 bg-white text-slate-500 shadow-sm hover:border-electric hover:text-brand-blue";
 
   return (
-    <div
+    <button
+      type="button"
       dir="ltr"
-      className={`inline-flex items-center rounded-full border p-0.5 ${shell} ${className}`}
-      role="group"
-      aria-label="Language"
+      onClick={() => setLocale(locale === "en" ? "ar" : "en")}
+      aria-label={t("common.switchLanguage")}
+      title={t("common.switchLanguage")}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${shell} ${className}`}
     >
-      {LOCALES.map((code) => (
-        <button
-          key={code}
-          type="button"
-          onClick={() => setLocale(code)}
-          aria-pressed={locale === code}
-          className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-            locale === code
-              ? "bg-electric text-white shadow"
-              : tone === "dark"
-                ? "text-white/70 hover:text-white"
-                : "text-slate-500 hover:text-navy"
-          }`}
-        >
-          {LABELS[code]}
-        </button>
-      ))}
-    </div>
+      {/* Globe icon — click toggles EN ⇄ ع */}
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18" />
+        <path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z" />
+      </svg>
+    </button>
   );
 }

@@ -6,7 +6,8 @@
     "genericError": "Something went wrong. Please try again.",
     "loading": "Loading...",
     "backToLogin": "Back to Sign In",
-    "contactSupport": "Contact Support"
+    "contactSupport": "Contact Support",
+    "switchLanguage": "Switch language (EN / ع)"
   },
   "login": {
     "welcomeBack": "Welcome Back",

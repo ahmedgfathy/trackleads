@@ -6,7 +6,8 @@
     "genericError": "حدث خطأ ما. حاول مرة أخرى.",
     "loading": "جارٍ التحميل...",
     "backToLogin": "العودة لتسجيل الدخول",
-    "contactSupport": "تواصل مع الدعم الفني"
+    "contactSupport": "تواصل مع الدعم الفني",
+    "switchLanguage": "تغيير اللغة (EN / ع)"
   },
   "login": {
     "welcomeBack": "مرحباً بعودتك",
