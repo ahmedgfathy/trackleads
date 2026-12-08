@@ -80,7 +80,6 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <AuditTrail
-      adminName={session.name}
       rows={dtos}
       stats={{ total, failures, allTime }}
       filters={{ category, result, q, page, pageSize: PAGE_SIZE }}

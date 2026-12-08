@@ -1,10 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo } from "@/components/Logo";
 import { useTranslation } from "@/lib/i18n/provider";
 import type { Settings } from "@/lib/settings";
 
@@ -33,12 +30,10 @@ const BADGES: Record<string, string> = {
 const FILTERS: Filter[] = ["ALL", "PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED"];
 
 export function AdminConsole({
-  adminName,
   settings,
   stats,
   payments,
 }: {
-  adminName: string;
   settings: Settings;
   stats: { total: number; pending: number; users: number };
   payments: PaymentDto[];
@@ -123,12 +118,6 @@ export function AdminConsole({
     }
   }
 
-  async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
-  }
-
   const statCards = [
     { label: t("admin.statsPayments"), value: stats.total },
     { label: t("admin.statsPending"), value: stats.pending },
@@ -139,53 +128,7 @@ export function AdminConsole({
     "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-navy outline-none transition focus:border-electric focus:ring-2 focus:ring-electric/20";
 
   return (
-    <div className="min-h-screen bg-light-bg">
-      {/* Top bar */}
-      <header className="border-b border-slate-200/70 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
-          <div className="flex items-center gap-3">
-            <Logo variant="icon" className="h-9 w-9" />
-            <div>
-              <p className="text-sm font-bold text-navy">{t("admin.title")}</p>
-              <p className="text-[11px] text-slate-400">{adminName}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher tone="light" />
-            <Link
-              href="/admin/audit"
-              className="rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-blue"
-            >
-              {t("admin.audit.title")}
-            </Link>
-            <Link
-              href="/admin/users"
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
-            >
-              {t("users.title")}
-            </Link>
-            <Link
-              href="/leads"
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
-            >
-              {t("leads.title")}
-            </Link>
-            <Link
-              href="/dashboard"
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
-            >
-              {t("dashboard.adminPanel")}
-            </Link>
-            <button
-              onClick={logout}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
-            >
-              {t("dashboard.logout")}
-            </button>
-          </div>
-        </div>
-      </header>
-
+    <div className="bg-light-bg">
       <main className="mx-auto max-w-6xl px-6 py-8">
         <h1 className="text-2xl font-bold text-navy">{t("admin.title")}</h1>
         <p className="mt-1 text-sm text-slate-500">{t("admin.subtitle")}</p>

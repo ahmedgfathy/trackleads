@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo } from "@/components/Logo";
 import { useTranslation } from "@/lib/i18n/provider";
 
 const MAX_SIZE = 5 * 1024 * 1024;
@@ -110,16 +108,7 @@ export function PaymentForm() {
     "w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-navy outline-none transition placeholder:text-slate-400 focus:border-electric focus:ring-2 focus:ring-electric/20";
 
   return (
-    <div className="min-h-screen bg-light-bg">
-      <header className="border-b border-slate-200/70 bg-white/70 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
-          <Link href="/subscribe">
-            <Logo variant="horizontal" className="h-9 w-auto" withDescriptor={false} />
-          </Link>
-          <LanguageSwitcher tone="light" />
-        </div>
-      </header>
-
+    <div className="bg-light-bg">
       <main className="mx-auto max-w-xl px-6 py-10">
         <h1 className="text-2xl font-bold text-navy">{t("paymentForm.title")}</h1>
         <p className="mt-1 text-sm text-slate-500">{t("subscribe.description")}</p>

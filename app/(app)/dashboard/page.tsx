@@ -30,7 +30,6 @@ export default async function DashboardPage() {
   return (
     <DashboardClient
       name={session.name}
-      isAdmin={session.role === "ADMIN"}
       notifications={notifications.map((n) => ({
         id: n.id,
         type: n.type,

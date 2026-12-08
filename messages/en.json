@@ -110,6 +110,9 @@
     "errPassword": "Password must be at least 8 characters.",
     "errMismatch": "Passwords do not match."
   },
+  "nav": {
+    "dashboard": "Dashboard"
+  },
   "dashboard": {
     "welcome": "Welcome, {name}",
     "subtitle": "Manage. Track. Convert.",

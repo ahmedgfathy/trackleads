@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo } from "@/components/Logo";
 import { useTranslation } from "@/lib/i18n/provider";
 import type { Settings } from "@/lib/settings";
 
@@ -16,16 +14,7 @@ export function SubscribeIntro({ settings }: { settings: Settings }) {
   ];
 
   return (
-    <div className="min-h-screen bg-light-bg">
-      <header className="border-b border-slate-200/70 bg-white/70 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link href="/login">
-            <Logo variant="horizontal" className="h-9 w-auto" withDescriptor={false} />
-          </Link>
-          <LanguageSwitcher tone="light" />
-        </div>
-      </header>
-
+    <div className="bg-light-bg">
       <main className="mx-auto max-w-3xl px-6 py-12">
         <span className="inline-block rounded-full bg-electric/10 px-3 py-1 text-xs font-semibold text-brand-blue">
           {t("common.descriptor")}

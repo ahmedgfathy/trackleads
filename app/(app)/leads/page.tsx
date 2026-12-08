@@ -106,7 +106,6 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       counts={{ ...counts, ALL: total }}
       assignable={assignable}
       viewAll={viewAll}
-      isAdmin={session.role === "ADMIN"}
       filters={{ status, q, scope: wantAll ? "all" : "mine" }}
     />
   );

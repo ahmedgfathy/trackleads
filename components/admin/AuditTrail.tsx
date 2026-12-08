@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo } from "@/components/Logo";
 import { useTranslation } from "@/lib/i18n/provider";
 
 export type AuditRowDto = {
@@ -71,12 +69,10 @@ export function AuditTrail({
   rows,
   stats,
   filters,
-  adminName,
 }: {
   rows: AuditRowDto[];
   stats: { total: number; failures: number; allTime: number };
   filters: Filters;
-  adminName: string;
 }) {
   const { t, locale } = useTranslation();
   const router = useRouter();
@@ -101,29 +97,7 @@ export function AuditTrail({
   ];
 
   return (
-    <div className="min-h-screen bg-light-bg">
-      {/* Top bar */}
-      <header className="border-b border-slate-200/70 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
-          <div className="flex items-center gap-3">
-            <Logo variant="icon" className="h-9 w-9" />
-            <div>
-              <p className="text-sm font-bold text-navy">{t("admin.audit.title")}</p>
-              <p className="text-[11px] text-slate-400">{adminName}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher tone="light" />
-            <Link
-              href="/admin"
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
-            >
-              {t("admin.title")}
-            </Link>
-          </div>
-        </div>
-      </header>
-
+    <div className="bg-light-bg">
       <main className="mx-auto max-w-6xl px-6 py-8">
         <h1 className="text-2xl font-bold text-navy">{t("admin.audit.title")}</h1>
         <p className="mt-1 text-sm text-slate-500">{t("admin.audit.subtitle")}</p>

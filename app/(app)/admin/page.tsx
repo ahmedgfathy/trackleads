@@ -29,7 +29,6 @@ export default async function AdminPage() {
 
   return (
     <AdminConsole
-      adminName={session.name}
       settings={settings}
       stats={{
         total: payments.length,

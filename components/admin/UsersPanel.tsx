@@ -1,10 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo } from "@/components/Logo";
 import { useTranslation } from "@/lib/i18n/provider";
 import { ROLES } from "@/lib/auth/rbac";
 
@@ -181,37 +178,7 @@ export function UsersPanel({
     "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-navy outline-none transition placeholder:text-slate-400 focus:border-electric focus:ring-2 focus:ring-electric/20";
 
   return (
-    <div className="min-h-screen bg-light-bg">
-      {/* Header */}
-      <header className="border-b border-slate-200/70 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
-          <div className="flex items-center gap-3">
-            <Link href="/admin">
-              <Logo variant="icon" className="h-9 w-9" />
-            </Link>
-            <div>
-              <p className="text-sm font-bold text-navy">{t("users.title")}</p>
-              <p className="text-[11px] text-slate-400">{t("users.subtitle")}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher tone="light" />
-            <Link
-              href="/admin"
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
-            >
-              {t("admin.title")}
-            </Link>
-            <Link
-              href="/admin/audit"
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
-            >
-              {t("admin.audit.title")}
-            </Link>
-          </div>
-        </div>
-      </header>
-
+    <div className="bg-light-bg">
       <main className="mx-auto max-w-6xl px-6 py-8">
         {flash && (
           <div className="mb-4 rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">

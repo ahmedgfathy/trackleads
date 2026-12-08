@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
 import { useTranslation } from "@/lib/i18n/provider";
 
@@ -20,11 +19,9 @@ export type NotificationDto = {
 
 export function DashboardClient({
   name,
-  isAdmin,
   notifications,
 }: {
   name: string;
-  isAdmin: boolean;
   notifications: NotificationDto[];
 }) {
   const { t, locale } = useTranslation();
@@ -32,12 +29,6 @@ export function DashboardClient({
   const [marking, setMarking] = useState(false);
 
   const unread = notifications.filter((n) => !n.read).length;
-
-  async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
-  }
 
   async function markAllRead() {
     setMarking(true);
@@ -50,43 +41,7 @@ export function DashboardClient({
   }
 
   return (
-    <div className="min-h-screen bg-light-bg">
-      {/* Top bar */}
-      <header className="border-b border-slate-200/70 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-3">
-          <div className="flex items-center gap-3">
-            <Logo variant="icon" className="h-9 w-9" />
-            <div>
-              <p className="text-sm font-bold text-navy">{t("common.appName")}</p>
-              <p className="text-[11px] text-slate-400">{t("dashboard.subtitle")}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher tone="light" />
-            <Link
-              href="/leads"
-              className="rounded-lg bg-electric px-4 py-2 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(69,165,255,0.3)] transition hover:bg-brand-blue"
-            >
-              {t("leads.title")}
-            </Link>
-            {isAdmin && (
-              <Link
-                href="/admin"
-                className="rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-blue"
-              >
-                {t("dashboard.adminPanel")}
-              </Link>
-            )}
-            <button
-              onClick={logout}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
-            >
-              {t("dashboard.logout")}
-            </button>
-          </div>
-        </div>
-      </header>
-
+    <div className="bg-light-bg">
       <main className="mx-auto max-w-5xl px-6 py-8">
         {/* Welcome hero */}
         <section className="overflow-hidden rounded-2xl bg-[linear-gradient(120deg,#101D35_0%,#1D70D6_170%)] p-7 shadow-[0_24px_60px_rgba(16,29,53,0.25)] sm:p-9">

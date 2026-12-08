@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo } from "@/components/Logo";
 import { useTranslation } from "@/lib/i18n/provider";
 
 type Props = { refCode: string; status: string | null };
@@ -34,16 +32,7 @@ export function PaymentStatus({ refCode, status }: Props) {
     : t("pending.checking");
 
   return (
-    <div className="min-h-screen bg-light-bg">
-      <header className="border-b border-slate-200/70 bg-white/70 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
-          <Link href="/login">
-            <Logo variant="horizontal" className="h-9 w-auto" withDescriptor={false} />
-          </Link>
-          <LanguageSwitcher tone="light" />
-        </div>
-      </header>
-
+    <div className="bg-light-bg">
       <main className="mx-auto max-w-xl px-6 py-12">
         <div className="rounded-2xl border border-slate-200 bg-white p-7 text-center shadow-[0_20px_60px_rgba(16,29,53,0.08)] sm:p-9">
           <span className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${style.ring}`}>

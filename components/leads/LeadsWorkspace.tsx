@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo } from "@/components/Logo";
 import { useTranslation } from "@/lib/i18n/provider";
 import { LEAD_SOURCES, LEAD_STATUSES } from "@/lib/leads";
 
@@ -56,7 +54,6 @@ export function LeadsWorkspace({
   counts,
   assignable,
   viewAll,
-  isAdmin,
   filters,
 }: {
   session: { id: string; name: string; role: string };
@@ -64,7 +61,6 @@ export function LeadsWorkspace({
   counts: Record<string, number>;
   assignable: Assignable[];
   viewAll: boolean;
-  isAdmin: boolean;
   filters: { status: string; q: string; scope: string };
 }) {
   const { t, locale } = useTranslation();
@@ -204,12 +200,6 @@ export function LeadsWorkspace({
     }
   }
 
-  async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
-  }
-
   const inputClass =
     "w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-navy outline-none transition placeholder:text-slate-400 focus:border-electric focus:ring-2 focus:ring-electric/20";
 
@@ -219,47 +209,7 @@ export function LeadsWorkspace({
   ];
 
   return (
-    <div className="min-h-screen bg-light-bg">
-      {/* Header */}
-      <header className="border-b border-slate-200/70 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
-          <div className="flex items-center gap-3">
-            <Link href="/dashboard">
-              <Logo variant="icon" className="h-9 w-9" />
-            </Link>
-            <div>
-              <p className="text-sm font-bold text-navy">{t("leads.title")}</p>
-              <p className="text-[11px] text-slate-400">
-                {t("dashboard.welcome").replace("{name}", session.name)} · {session.role}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <LanguageSwitcher tone="light" />
-            <Link
-              href="/dashboard"
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
-            >
-              {t("dashboard.subtitle")}
-            </Link>
-            {isAdmin && (
-              <Link
-                href="/admin"
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
-              >
-                {t("admin.title")}
-              </Link>
-            )}
-            <button
-              onClick={logout}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-electric hover:text-brand-blue"
-            >
-              {t("dashboard.logout")}
-            </button>
-          </div>
-        </div>
-      </header>
-
+    <div className="bg-light-bg">
       <main className="mx-auto max-w-6xl px-6 py-8">
         {/* Flash */}
         {flash && (
